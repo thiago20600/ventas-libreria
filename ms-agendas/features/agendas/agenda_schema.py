@@ -1,29 +1,23 @@
 from datetime import datetime
-from typing import Annotated
 from decimal import Decimal
 from uuid import UUID
-from pydantic import Field, HttpUrl, field_validator
+
+from pydantic import Field
 from sqlmodel import SQLModel
-from ..insumos.insumo_model import Insumo
 
 
-
-class AgendaCatalogoCreate(SQLModel):
-    nombre: str = Field(min_length=10, max_length=300)
-    descripcion: str | None = Field(default=None, max_length=900)
-    precio_base: Decimal = Field(max_digits=10, decimal_places=2, ge=0)
-    fotos: Annotated[list[HttpUrl], Field(max_length=5)] | None = None
-    insumos: list[Insumo] = Field(min_length=1)
-    stock_agenda: int = Field(default=1, ge=1)
+class AgendaInsumoItem(SQLModel):
+    insumo_id: UUID
+    cantidad: int = Field(gt=0)
+    precio_historico: Decimal | None = Field(default=None, max_digits=10, decimal_places=2, ge=0)
 
 
+class AgendaCreate(SQLModel):
+    insumos: list[AgendaInsumoItem] = Field(default_factory=list)
 
-class AgendaCatalogoResponse(SQLModel):
+
+class AgendaResponse(SQLModel):
     id: UUID
-    nombre: str
-    descripcion: str | None
-    precio_base: Decimal
-    vendedor_id: UUID
-    fotos: list[str] | None
-    stock_agenda: int
-    fecha_publicacion: datetime
+    creador_id: UUID
+    fecha_creacion: datetime
+    insumos: list[AgendaInsumoItem] = Field(default_factory=list)
