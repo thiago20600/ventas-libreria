@@ -6,9 +6,12 @@ from fastapi.responses import JSONResponse
 from sqlmodel import SQLModel
 from features.tipos_insumos.tipo_insumo_router import router as tipo_insumo_router
 from features.insumos.insumo_router import router as insumo_router
+from features.agendas.agenda_router import router as agenda_router
+from features.agendas_insumos.agenda_insumo_router import router as agenda_insumo_router
 from fastapi_pagination import add_pagination
 from features.insumos.insumo_model import Insumo
 from features.tipos_insumos.tipo_insumo_model import TipoInsumo
+from features.agendas_insumos.agenda_insumo_model import AgendaInsumo
 from features.agendas.agenda_model import Agenda
 from db.engine import engine
 
@@ -34,4 +37,6 @@ add_pagination(app)
 
 app.include_router(tipo_insumo_router)
 app.include_router(insumo_router)
+app.include_router(agenda_insumo_router)
+app.include_router(agenda_router)
 
