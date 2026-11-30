@@ -14,6 +14,7 @@ from features.tipos_insumos.tipo_insumo_model import TipoInsumo
 from features.agendas_insumos.agenda_insumo_model import AgendaInsumo
 from features.agendas.agenda_model import Agenda
 from db.engine import engine
+from config.middleware import RootPathMiddleware
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -23,7 +24,7 @@ async def lifespan(app: FastAPI):
 
 
 
-app = FastAPI(debug=True, root_path="/agendas", lifespan=lifespan)
+app = FastAPI(debug=True, lifespan=lifespan)
 
 
 @app.exception_handler(BusinessException)
@@ -35,6 +36,7 @@ async def business_exception_handler(request: Request, exc: BusinessException):
 
 add_pagination(app)
 
+app.add_middleware(RootPathMiddleware)
 app.include_router(tipo_insumo_router)
 app.include_router(insumo_router)
 app.include_router(agenda_insumo_router)
