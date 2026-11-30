@@ -7,7 +7,7 @@ from fastapi_pagination import Page
 from common.security.require_roles import require_roles
 from common.user_identity.user import get_current_user
 from common.user_identity.user_schema import CurrentUser
-from agenda_dependecies import AgendaServiceDep
+from .agenda_dependencies import AgendaServiceDep
 from .agenda_schema import AgendaCreate, AgendaResponse
 
 UserDep = Annotated[CurrentUser, Depends(get_current_user)]
