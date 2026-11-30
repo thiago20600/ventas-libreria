@@ -5,8 +5,8 @@ from fastapi import Depends
 from common.user_identity.user import get_current_user
 from common.user_identity.user_schema import CurrentUser
 from db.engine import DbSession
-from ..agendas.agenda_dependecies import AgendaRepositoryDep
-from ..insumos.insumo_dependecies import InsumoRepositoryDep
+from ..agendas.agenda_dependencies import AgendaRepositoryDep
+from ..insumos.insumo_dependencies import InsumoRepositoryDep
 from .agenda_insumo_repository import AgendaInsumoRepository
 from .agenda_insumo_service import AgendaInsumoService
 
