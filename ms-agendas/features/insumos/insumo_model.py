@@ -3,16 +3,17 @@
 
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID, uuid4
 from sqlalchemy.dialects.postgresql import JSONB
 
 from sqlalchemy import CheckConstraint, Column
 from sqlmodel import Field, Relationship, SQLModel
-from ..agendas.agenda_model import AgendaCatalogo
-from ..agendas_insumos.agenda_insumo_model import AgendaInsumo
-from ..tipos_insumos.tipo_insumo_model import TipoInsumo
+from features.agendas_insumos.agenda_insumo_model import AgendaInsumo
 
+
+if TYPE_CHECKING:
+    from ..tipos_insumos.tipo_insumo_model import TipoInsumo
 
 class Insumo(SQLModel, table=True):
 
@@ -33,5 +34,5 @@ class Insumo(SQLModel, table=True):
     precio_unitario: Decimal = Field(max_digits=10, decimal_places=2, ge=0)
     fecha_creacion: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     version: int = Field(default=1, ge=1)
-    agendas: list["AgendaCatalogo"] = Relationship(back_populates="insumos", link_model=AgendaInsumo)
-    tipo_insumo: "TipoInsumo" = Relationship(back_populates="insumos")
+    agendas: list["Agenda"] = Relationship(back_populates="insumos", link_model=AgendaInsumo) # type: ignore
+    tipo_insumo: "TipoInsumo" = Relationship(back_populates="insumos") # type: ignore

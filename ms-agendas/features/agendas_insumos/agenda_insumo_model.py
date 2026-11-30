@@ -14,7 +14,7 @@ class AgendaInsumo(SQLModel, table=True):
         CheckConstraint("precio_historico >= 0", name="ck_agenda_insumo_precio_historico"),
     )
 
-    agenda_id: UUID = Field(foreign_key="agendacatalogo.id", primary_key=True)
+    agenda_id: UUID = Field(foreign_key="agenda.id", primary_key=True)
     insumo_id: UUID = Field(foreign_key="insumo.id", primary_key=True)
     cantidad: int = Field(gt=0)
     precio_historico: Decimal = Field(max_digits=10, decimal_places=2, ge=0)

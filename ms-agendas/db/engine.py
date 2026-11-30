@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import Depends
 from sqlmodel import Session, create_engine
-from ..config.env_config import settings
+from config.env_config import settings
 
 DATABASE_URL = settings.db_url
 

@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from ...db.engine import DbSession
+from db.engine import DbSession
 from .tipo_insumo_repository import TipoInsumoRepository
 from .tipo_insumo_service import TipoInsumoService
 

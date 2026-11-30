@@ -6,7 +6,7 @@ from .tipo_insumo_schema import  TipoInsumoCreate, TipoInsumoResponse
 from .tipo_insumo_dependencies import TipoInsumoServiceDep
 from common.security.require_roles import require_roles
 
-router = APIRouter(prefix="v1/tipo-insumo")
+router = APIRouter(prefix="/v1/tipo-insumo")
 
 
 @router.post("/", response_model=TipoInsumoResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_roles("VENDEDOR"))])
