@@ -19,6 +19,11 @@ class TipoInsumoRepository():
         self.session.refresh(nuevo_tipo_insumo)
 
         return nuevo_tipo_insumo
+    
+
+    def listar_obligatorios(self) -> list[TipoInsumo]:
+        query = select(TipoInsumo).where(TipoInsumo.obligatorio == True)
+        return list(self.session.exec(query).all())
 
 
  
