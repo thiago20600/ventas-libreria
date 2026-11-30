@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, status
 from fastapi_pagination import Page
 
 from common.security.require_roles import require_roles
-from insumo_dependecies import InsumoServiceDep
+from .insumo_dependencies import InsumoServiceDep
 from .insumo_schema import InsumoCreate, InsumoResponse, InsumoUpdate
 
 router = APIRouter(
