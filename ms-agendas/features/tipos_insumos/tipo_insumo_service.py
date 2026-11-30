@@ -1,8 +1,6 @@
 from uuid import UUID
 
 from fastapi_pagination import Page
-from pydantic import TypeAdapter
-from fastapi import HTTPException, status
 from .tipo_insumo_repository import TipoInsumoRepository
 from .tipo_insumo_schema import TipoInsumoResponse, TipoInsumoCreate
 from .tipo_insumo_model import TipoInsumo
