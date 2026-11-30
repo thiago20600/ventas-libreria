@@ -1,6 +1,8 @@
 services:
   ms-agendas:
-    build: ./ms-agendas
+    build:
+      context: .
+      dockerfile: ms-agendas/dockerfile
     env_file:
       - ./ms-agendas/.env
     volumes:
@@ -60,7 +62,7 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2
-    command: start-dev
+    command: start-dev --import-realm
     environment:
       KC_HOSTNAME: https://localhost/auth
       KC_HTTP_ENABLED: "true"
@@ -76,6 +78,8 @@ services:
     depends_on:
       keycloak_db:
         condition: service_healthy
+    volumes:
+        - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
     networks:
       - auth-network
       - keycloak-network

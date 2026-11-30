@@ -1,0 +1,48 @@
+{
+  "realm": "agendas",
+  "enabled": true,
+  "accessTokenLifespan": 3600,
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "VENDEDOR" },
+      { "name": "CLIENTE" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "agendas-cliente",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "protocol": "openid-connect",
+      "redirectUris": ["*"],
+      "webOrigins": ["*"]
+    }
+  ],
+  "users": [
+    {
+      "username": "vendedor1",
+      "enabled": true,
+      "firstName": "vendedor1",
+      "lastName": "vendedor",
+      "email": "vendedor@example.com",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [{"type": "password", "value": "vendedor1", "temporary": false}],
+      "realmRoles": ["VENDEDOR"]
+    },
+    {
+      "username": "cliente1",
+      "enabled": true,
+      "firstName": "cliente1",
+      "lastName": "cliente1",
+      "email": "cliente1@example.com",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [{"type": "password", "value": "cliente1", "temporary": false}],
+      "realmRoles": ["CLIENTE"]
+    }
+  ]
+}
