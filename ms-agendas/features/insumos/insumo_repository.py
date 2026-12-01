@@ -20,7 +20,7 @@ class InsumoRepository:
     def listar_insumos(self, solo_activos: bool = True) -> Page[Insumo]:
         query = select(Insumo)
         if solo_activos:
-            query = query.where(Insumo.activo == True)  # noqa: E712
+            query = query.where(Insumo.activo == True)
         query = query.order_by(asc(Insumo.id))
         return paginate(self.session, query)
 

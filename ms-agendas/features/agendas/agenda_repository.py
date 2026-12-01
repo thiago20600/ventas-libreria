@@ -20,28 +20,10 @@ class AgendaRepository:
         query = select(Agenda).where(col(Agenda.creador_id) == creador_id)
         return paginate(self.session, query)
 
-    def listar_links_por_agenda(self, agenda_id: UUID) -> list[AgendaInsumo]:
-        query = select(AgendaInsumo).where(col(AgendaInsumo.agenda_id) == agenda_id)
-        return list(self.session.exec(query).all())
-
-    def listar_links_por_agendas(self, agenda_ids: list[UUID]) -> list[AgendaInsumo]:
-        if not agenda_ids:
-            return []
-        query = select(AgendaInsumo).where(col(AgendaInsumo.agenda_id).in_(agenda_ids))
-        return list(self.session.exec(query).all())
-
-    def obtener_insumo(self, insumo_id: UUID) -> Insumo | None:
-        return self.session.get(Insumo, insumo_id)
-
     def crear_agenda(self, agenda: Agenda) -> Agenda:
         self.session.add(agenda)
         self.session.flush()
         return agenda
-
-    def agregar_link(self, link: AgendaInsumo) -> AgendaInsumo:
-        self.session.add(link)
-        self.session.flush()
-        return link
 
     def commit(self) -> None:
         self.session.commit()

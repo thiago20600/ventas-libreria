@@ -18,41 +18,29 @@ class InsumoService:
         creado = self.repository.crear_insumo(insumo)
         return InsumoResponse.model_validate(creado)
 
-    
+    def obtener_insumo(self, insumo_id: UUID) -> Insumo:
+        insumo = self.repository.consultar_insumo_id(insumo_id)
+        if insumo is None:
+            raise InsumoNoEncontradoException(insumo_id)
+        return insumo
 
     def listar_insumos(self, solo_activos: bool = True) -> Page[InsumoResponse]:
         page = self.repository.listar_insumos(solo_activos=solo_activos)
         return Page[InsumoResponse].model_validate(page)
 
-
-
     def consultar_insumo_id(self, insumo_id: UUID) -> InsumoResponse:
-        insumo = self.repository.consultar_insumo_id(insumo_id)
-        if insumo is None:
-            raise InsumoNoEncontradoException(insumo_id)
-        return InsumoResponse.model_validate(insumo)
-
-    
+        return InsumoResponse.model_validate(self.obtener_insumo(insumo_id))
 
     def actualizar_insumo(self, insumo_id: UUID, data: InsumoUpdate) -> InsumoResponse:
-        insumo = self.repository.consultar_insumo_id(insumo_id)
-        if insumo is None:
-            raise InsumoNoEncontradoException(insumo_id)
-
+        insumo = self.obtener_insumo(insumo_id)
         if insumo.version != data.version:
-            raise InsumoVersionConflictivaException(
-                insumo_id, data.version, insumo.version
-            )
-
+            raise InsumoVersionConflictivaException(insumo_id, data.version, insumo.version)
         cambios = data.model_dump(exclude_unset=True, exclude={"version"})
         for campo, valor in cambios.items():
             setattr(insumo, campo, valor)
-
-        insumo.version += 1                 
+        insumo.version += 1
         actualizado = self.repository.actualizar_insumo(insumo)
         return InsumoResponse.model_validate(actualizado)
-
-    
 
     def desactivar_insumo(self, insumo_id: UUID) -> InsumoResponse:
         insumo = self.repository.desactivar_insumo(insumo_id)

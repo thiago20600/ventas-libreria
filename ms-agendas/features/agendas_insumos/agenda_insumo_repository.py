@@ -37,3 +37,9 @@ class AgendaInsumoRepository:
     def eliminar_link(self, link: AgendaInsumo) -> None:
         self.session.delete(link)
         self.session.commit()
+
+
+    def crear_links(self, links: list[AgendaInsumo]) -> list[AgendaInsumo]:
+        self.session.add_all(links)
+        self.session.flush()
+        return links
