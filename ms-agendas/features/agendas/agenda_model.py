@@ -8,4 +8,4 @@ class Agenda(SQLModel, table=True):
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     creador_id: UUID = Field(index=True)
     fecha_creacion: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    insumos: list["Insumo"] = Relationship(back_populates="agendas", link_model=AgendaInsumo)
+    agenda_insumos: list["AgendaInsumo"] = Relationship(back_populates="agenda")

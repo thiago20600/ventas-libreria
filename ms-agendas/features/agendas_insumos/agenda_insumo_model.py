@@ -5,7 +5,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import CheckConstraint
-from sqlmodel import Field, SQLModel
+from sqlmodel import Field, Relationship, SQLModel
 
 
 class AgendaInsumo(SQLModel, table=True):
@@ -18,3 +18,5 @@ class AgendaInsumo(SQLModel, table=True):
     insumo_id: UUID = Field(foreign_key="insumo.id", primary_key=True)
     cantidad: int = Field(gt=0)
     precio_historico: Decimal = Field(max_digits=10, decimal_places=2, ge=0)
+    agenda: "Agenda" = Relationship(back_populates="agenda_insumos") # type: ignore
+    insumo: "Insumo" = Relationship(back_populates="agenda_insumos") # type: ignore

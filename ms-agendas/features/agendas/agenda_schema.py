@@ -24,4 +24,4 @@ class AgendaResponse(SQLModel):
     id: UUID
     creador_id: UUID
     fecha_creacion: datetime
-    insumos: list[AgendaInsumoItemResponse] = Field(default_factory=list)
+    insumos: list[AgendaInsumoItemResponse] = Field(default_factory=list, validation_alias="agenda_insumos")

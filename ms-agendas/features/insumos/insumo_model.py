@@ -35,5 +35,5 @@ class Insumo(SQLModel, table=True):
     fecha_creacion: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     activo: bool = Field(default=True)
     version: int = Field(default=1, ge=1)
-    agendas: list["Agenda"] = Relationship(back_populates="insumos", link_model=AgendaInsumo) # type: ignore
+    agenda_insumos: list["AgendaInsumo"] = Relationship(back_populates="insumo")
     tipo_insumo: "TipoInsumo" = Relationship(back_populates="insumos") # type: ignore

@@ -2,6 +2,11 @@ from uuid import UUID
 
 from fastapi_pagination import Page
 
+from features.agendas.contracts.insumo_reader import InsumoReader as AgendaInsumoReader
+from features.agendas_insumos.contracts.insumo_reader import (
+    InsumoReader as AgendaInsumosInsumoReader,
+)
+
 from .insumo_model import Insumo
 from .insumo_repository import InsumoRepository
 from .insumo_schema import InsumoCreate, InsumoResponse, InsumoUpdate
@@ -9,7 +14,7 @@ from .exceptions.insumo_no_encontrado import InsumoNoEncontradoException
 from .exceptions.insumo_version_conflictiva import InsumoVersionConflictivaException
 
 
-class InsumoService:
+class InsumoService(AgendaInsumoReader, AgendaInsumosInsumoReader):
     def __init__(self, repository: InsumoRepository):
         self.repository = repository
 

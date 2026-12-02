@@ -4,8 +4,6 @@ from fastapi_pagination import Page
 from fastapi_pagination.ext.sqlalchemy import paginate
 from sqlmodel import Session, col, select
 
-from features.agendas_insumos.agenda_insumo_model import AgendaInsumo
-from features.insumos.insumo_model import Insumo
 from .agenda_model import Agenda
 
 

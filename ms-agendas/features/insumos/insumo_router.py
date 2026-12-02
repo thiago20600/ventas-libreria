@@ -8,6 +8,7 @@ from .insumo_dependencies import InsumoServiceDep
 from .insumo_schema import InsumoCreate, InsumoResponse, InsumoUpdate
 
 router = APIRouter(
+    tags=["insumos"],
     prefix="/v1/insumo",
     dependencies=[Depends(require_roles("VENDEDOR"))],
 )

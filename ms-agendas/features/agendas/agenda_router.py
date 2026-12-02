@@ -7,6 +7,8 @@ from fastapi_pagination import Page
 from common.security.require_roles import require_roles
 from common.user_identity.user import get_current_user
 from common.user_identity.user_schema import CurrentUser
+from features.agendas_insumos.agenda_insumo_dependencies import AgendaInsumoServiceDep
+
 from .agenda_dependencies import AgendaServiceDep
 from .agenda_schema import AgendaCreate, AgendaResponse
 
@@ -16,8 +18,8 @@ router = APIRouter(tags=["agendas"], dependencies=[Depends(require_roles("CLIENT
 
 
 @router.post("/v1/agenda/", response_model=AgendaResponse, status_code=status.HTTP_201_CREATED)
-def crear_agenda(data: AgendaCreate, service: AgendaServiceDep, usuario: UserDep):
-    return service.crear_agenda(data, usuario)
+def crear_agenda(data: AgendaCreate, service: AgendaServiceDep, agenda_insumo_writer: AgendaInsumoServiceDep, usuario: UserDep):
+    return service.crear_agenda(data, usuario, agenda_insumo_writer)
 
 
 @router.get("/v1/agenda/mis-agendas/", response_model=Page[AgendaResponse], status_code=status.HTTP_200_OK)

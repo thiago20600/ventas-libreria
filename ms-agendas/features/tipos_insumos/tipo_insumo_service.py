@@ -2,13 +2,15 @@ from uuid import UUID
 
 from fastapi_pagination import Page
 
+from features.agendas.contracts.tipo_insumo_reader import TipoInsumoReader
+
 from .tipo_insumo_model import TipoInsumo
 from .tipo_insumo_repository import TipoInsumoRepository
 from .tipo_insumo_schema import TipoInsumoCreate
 from .exceptions.tipo_insumo_no_encontrado import TipoInsumoNoEncontradoException
 
 
-class TipoInsumoService:
+class TipoInsumoService(TipoInsumoReader):
     def __init__(self, repository: TipoInsumoRepository):
         self.repository = repository
 

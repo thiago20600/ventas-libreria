@@ -1,10 +1,16 @@
+from collections.abc import Sequence
 from uuid import UUID
 
 from fastapi_pagination import Page
 
 from common.user_identity.user_schema import CurrentUser
-from features.agendas.agenda_service import AgendaService
-from features.insumos.insumo_service import InsumoService
+from features.agendas.contracts.agenda_insumo_writer import (
+    AgendaInsumoItem,
+    AgendaInsumoWriter,
+)
+
+from .contracts.agenda_reader import AgendaReader
+from .contracts.insumo_reader import InsumoReader
 from .agenda_insumo_model import AgendaInsumo
 from .agenda_insumo_repository import AgendaInsumoRepository
 from .agenda_insumo_schema import AgendaInsumoCreate, AgendaInsumoResponse, AgendaInsumoUpdate
@@ -12,26 +18,20 @@ from .exceptions.agenda_insumo_duplicado import AgendaInsumoDuplicadoException
 from .exceptions.agenda_insumo_no_encontrado import AgendaInsumoNoEncontradoException
 
 
-class AgendaInsumoService:
-    def __init__(self, repository: AgendaInsumoRepository, agenda_service: AgendaService, insumo_service: InsumoService):
+class AgendaInsumoService(AgendaInsumoWriter):
+    def __init__(self, repository: AgendaInsumoRepository, agenda_reader: AgendaReader, insumo_service: InsumoReader):
         self.repository = repository
-        self.agenda_service = agenda_service
+        self.agenda_reader = agenda_reader
         self.insumo_service = insumo_service
 
-
-
     def _obtener_agenda_autorizada(self, agenda_id: UUID, usuario: CurrentUser):
-        return self.agenda_service.obtener_agenda_autorizada(agenda_id, usuario)
-
-
+        return self.agenda_reader.obtener_agenda_autorizada(agenda_id, usuario)
 
     def _consultar_link(self, agenda_id: UUID, insumo_id: UUID) -> AgendaInsumo:
         link = self.repository.obtener_link(agenda_id, insumo_id)
         if link is None:
             raise AgendaInsumoNoEncontradoException(agenda_id, insumo_id)
         return link
-
-    
 
     def crear_link(self, agenda_id: UUID, insumo_id: UUID, cantidad: int, usuario: CurrentUser) -> AgendaInsumoResponse:
         self._obtener_agenda_autorizada(agenda_id, usuario)
@@ -42,19 +42,13 @@ class AgendaInsumoService:
         link = self.repository.crear_link(link)
         return AgendaInsumoResponse.model_validate(link)
 
-    
-
     def agregar_insumo(self, agenda_id: UUID, insumo_id: UUID, data: AgendaInsumoCreate, usuario: CurrentUser) -> AgendaInsumoResponse:
         return self.crear_link(agenda_id, insumo_id, data.cantidad, usuario)
-
-
 
     def listar_insumos_de_agenda(self, agenda_id: UUID, usuario: CurrentUser) -> Page[AgendaInsumoResponse]:
         self._obtener_agenda_autorizada(agenda_id, usuario)
         page = self.repository.listar_por_agenda(agenda_id)
         return Page[AgendaInsumoResponse].model_validate(page)
-
-    
 
     def actualizar_link(self, agenda_id: UUID, insumo_id: UUID, data: AgendaInsumoUpdate, usuario: CurrentUser) -> AgendaInsumoResponse:
         self._obtener_agenda_autorizada(agenda_id, usuario)
@@ -65,15 +59,12 @@ class AgendaInsumoService:
         link = self.repository.actualizar_link(link)
         return AgendaInsumoResponse.model_validate(link)
 
-    
-
     def quitar_insumo(self, agenda_id: UUID, insumo_id: UUID, usuario: CurrentUser) -> None:
         self._obtener_agenda_autorizada(agenda_id, usuario)
         link = self._consultar_link(agenda_id, insumo_id)
         self.repository.eliminar_link(link)
 
-
-    def crear_links(self, agenda_id: UUID, items, usuario: CurrentUser) -> list[AgendaInsumo]:
+    def crear_links(self, agenda_id: UUID, items: Sequence[AgendaInsumoItem], usuario: CurrentUser) -> list[AgendaInsumo]:
         self._obtener_agenda_autorizada(agenda_id, usuario)
         links = []
         for item in items:
