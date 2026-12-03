@@ -29,4 +29,4 @@ def listar_mis_agendas(service: AgendaServiceDep, usuario: UserDep):
 
 @router.get("/v1/agenda/{agenda_id}", response_model=AgendaResponse, status_code=status.HTTP_200_OK)
 def consultar_agenda(agenda_id: UUID, service: AgendaServiceDep, usuario: UserDep):
-    return service.consultar_agenda(agenda_id, usuario)
+    return service.consultar_agenda_usuario(agenda_id, usuario)

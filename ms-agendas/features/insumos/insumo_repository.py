@@ -2,7 +2,7 @@ from uuid import UUID
 
 from fastapi_pagination import Page
 from fastapi_pagination.ext.sqlalchemy import paginate
-from sqlmodel import Session, asc, select
+from sqlmodel import Session, asc, col, select, update
 
 from .insumo_model import Insumo
 
@@ -42,3 +42,14 @@ class InsumoRepository:
         self.session.commit()
         self.session.refresh(insumo)
         return insumo
+
+
+    def descontar_stock(self, insumo_id: UUID, cantidad: int) -> bool:
+        query = (
+            update(Insumo)
+            .where(col(Insumo.id) == insumo_id, col(Insumo.stock) >= cantidad)
+            .values(stock=Insumo.stock - cantidad)
+        )
+
+        result = self.session.exec(query)
+        return result.rowcount > 0

@@ -18,11 +18,7 @@ AgendaRepositoryDep = Annotated[AgendaRepository, Depends(get_agenda_repository)
 
 
 def get_agenda_service(repository: AgendaRepositoryDep, tipo_insumo_service: TipoInsumoServiceDep, insumo_service: InsumoServiceDep) -> AgendaService:
-    return AgendaService(
-        repository,
-        tipo_insumo_service,
-        insumo_service,
-    )
+    return AgendaService(repository, tipo_insumo_service, insumo_service)
 
 
 AgendaServiceDep = Annotated[AgendaService, Depends(get_agenda_service)]

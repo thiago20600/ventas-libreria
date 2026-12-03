@@ -10,7 +10,7 @@ from features.agendas.contracts.agenda_insumo_writer import (
 )
 
 from .contracts.agenda_reader import AgendaReader
-from .contracts.insumo_reader import InsumoReader
+from .contracts.insumo_contract import InsumoContract
 from .agenda_insumo_model import AgendaInsumo
 from .agenda_insumo_repository import AgendaInsumoRepository
 from .agenda_insumo_schema import AgendaInsumoCreate, AgendaInsumoResponse, AgendaInsumoUpdate
@@ -19,13 +19,13 @@ from .exceptions.agenda_insumo_no_encontrado import AgendaInsumoNoEncontradoExce
 
 
 class AgendaInsumoService(AgendaInsumoWriter):
-    def __init__(self, repository: AgendaInsumoRepository, agenda_reader: AgendaReader, insumo_service: InsumoReader):
+    def __init__(self, repository: AgendaInsumoRepository, agenda_reader: AgendaReader, insumo_service: InsumoContract):
         self.repository = repository
         self.agenda_reader = agenda_reader
         self.insumo_service = insumo_service
 
     def _obtener_agenda_autorizada(self, agenda_id: UUID, usuario: CurrentUser):
-        return self.agenda_reader.obtener_agenda_autorizada(agenda_id, usuario)
+        return self.agenda_reader.consultar_agenda_usuario(agenda_id, usuario)
 
     def _consultar_link(self, agenda_id: UUID, insumo_id: UUID) -> AgendaInsumo:
         link = self.repository.obtener_link(agenda_id, insumo_id)
@@ -33,13 +33,32 @@ class AgendaInsumoService(AgendaInsumoWriter):
             raise AgendaInsumoNoEncontradoException(agenda_id, insumo_id)
         return link
 
-    def crear_link(self, agenda_id: UUID, insumo_id: UUID, cantidad: int, usuario: CurrentUser) -> AgendaInsumoResponse:
-        self._obtener_agenda_autorizada(agenda_id, usuario)
+    def _descontar_stock(self, insumo_id: UUID, cantidad: int) -> None:
+        self.insumo_service.descontar_stock(insumo_id, cantidad)
+
+    def _preparar_link(self, agenda_id: UUID, insumo_id: UUID, cantidad: int) -> AgendaInsumo:
         insumo = self.insumo_service.obtener_insumo(insumo_id)
+
         if self.repository.obtener_link(agenda_id, insumo_id) is not None:
             raise AgendaInsumoDuplicadoException(agenda_id, insumo_id)
-        link = AgendaInsumo(agenda_id=agenda_id, insumo_id=insumo_id, cantidad=cantidad, precio_historico=insumo.precio_unitario * cantidad)
+
+        self._descontar_stock(insumo_id, cantidad)
+
+        return AgendaInsumo(
+            agenda_id=agenda_id,
+            insumo_id=insumo_id,
+            cantidad=cantidad,
+            precio_historico=insumo.precio_unitario * cantidad,
+        )
+
+
+
+    def crear_link(self, agenda_id: UUID, insumo_id: UUID, cantidad: int, usuario: CurrentUser) -> AgendaInsumoResponse:
+        self._obtener_agenda_autorizada(agenda_id, usuario)
+
+        link = self._preparar_link(agenda_id, insumo_id, cantidad)
         link = self.repository.crear_link(link)
+
         return AgendaInsumoResponse.model_validate(link)
 
     def agregar_insumo(self, agenda_id: UUID, insumo_id: UUID, data: AgendaInsumoCreate, usuario: CurrentUser) -> AgendaInsumoResponse:
@@ -66,10 +85,7 @@ class AgendaInsumoService(AgendaInsumoWriter):
 
     def crear_links(self, agenda_id: UUID, items: Sequence[AgendaInsumoItem], usuario: CurrentUser) -> list[AgendaInsumo]:
         self._obtener_agenda_autorizada(agenda_id, usuario)
-        links = []
-        for item in items:
-            insumo = self.insumo_service.obtener_insumo(item.insumo_id)
-            if self.repository.obtener_link(agenda_id, item.insumo_id) is not None:
-                raise AgendaInsumoDuplicadoException(agenda_id, item.insumo_id)
-            links.append(AgendaInsumo(agenda_id=agenda_id, insumo_id=item.insumo_id, cantidad=item.cantidad, precio_historico=insumo.precio_unitario * item.cantidad))
+
+        links = [self._preparar_link(agenda_id, item.insumo_id, item.cantidad) for item in items]
+
         return self.repository.crear_links(links)

@@ -44,16 +44,11 @@ class AgendaService(AgendaReader):
             raise
 
 
-
     def listar_mis_agendas(self, usuario: CurrentUser) -> Page[Agenda]:
         return self.repository.listar_por_creador(UUID(usuario.id))
 
 
-
-    def consultar_agenda(self, agenda_id: UUID, usuario: CurrentUser) -> Agenda:
-        return self.obtener_agenda_autorizada(agenda_id, usuario)
-
-    def obtener_agenda_autorizada(self, agenda_id: UUID, usuario: CurrentUser) -> Agenda:
+    def consultar_agenda_usuario(self, agenda_id: UUID, usuario: CurrentUser) -> Agenda:
         agenda = self.repository.consultar_agenda_id(agenda_id)
         if agenda is None:
             raise AgendaNoEncontradaException(agenda_id)
