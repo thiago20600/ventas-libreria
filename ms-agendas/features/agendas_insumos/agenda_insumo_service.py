@@ -72,6 +72,11 @@ class AgendaInsumoService(AgendaInsumoWriter):
     def actualizar_link(self, agenda_id: UUID, insumo_id: UUID, data: AgendaInsumoUpdate, usuario: CurrentUser) -> AgendaInsumoResponse:
         self._obtener_agenda_autorizada(agenda_id, usuario)
         link = self._consultar_link(agenda_id, insumo_id)
+        diferencia_cantidad = data.cantidad - link.cantidad
+        if diferencia_cantidad > 0:
+            self._descontar_stock(insumo_id, diferencia_cantidad)
+        elif diferencia_cantidad < 0:
+            self.insumo_service.reintegrar_stock(insumo_id, -diferencia_cantidad)
         link.cantidad = data.cantidad
         if data.precio_historico is not None:
             link.precio_historico = data.precio_historico
@@ -81,10 +86,17 @@ class AgendaInsumoService(AgendaInsumoWriter):
     def quitar_insumo(self, agenda_id: UUID, insumo_id: UUID, usuario: CurrentUser) -> None:
         self._obtener_agenda_autorizada(agenda_id, usuario)
         link = self._consultar_link(agenda_id, insumo_id)
+        self.insumo_service.reintegrar_stock(insumo_id, link.cantidad)
         self.repository.eliminar_link(link)
 
     def crear_links(self, agenda_id: UUID, items: Sequence[AgendaInsumoItem], usuario: CurrentUser) -> list[AgendaInsumo]:
         self._obtener_agenda_autorizada(agenda_id, usuario)
+
+        insumo_ids = set()
+        for item in items:
+            if item.insumo_id in insumo_ids:
+                raise AgendaInsumoDuplicadoException(agenda_id, item.insumo_id)
+            insumo_ids.add(item.insumo_id)
 
         links = [self._preparar_link(agenda_id, item.insumo_id, item.cantidad) for item in items]
 

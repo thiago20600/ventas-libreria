@@ -34,6 +34,6 @@ def actualizar_insumo(insumo_id: UUID, data: InsumoUpdate, service: InsumoServic
     return service.actualizar_insumo(insumo_id, data)
 
 
-@router.patch("/{insumo_id}", response_model=InsumoResponse, status_code=status.HTTP_200_OK)
+@router.patch("/{insumo_id}/desactivar", response_model=InsumoResponse, status_code=status.HTTP_200_OK)
 def desactivar_insumo(insumo_id: UUID, service: InsumoServiceDep):
     return service.desactivar_insumo(insumo_id)
