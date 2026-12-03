@@ -47,14 +47,13 @@ services:
       - auth-network
 
   gateway:
-    image: kong:3.9.5
-    environment:
-      KONG_DATABASE: "off"
-      KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
-      KONG_PROXY_LISTEN: "0.0.0.0:8000"
-      KONG_ADMIN_LISTEN: "127.0.0.1:8001"
+    image: apache/apisix:3.13.0-debian
     volumes:
-      - ./kong/kong.yml:/etc/kong/kong.yml:ro
+      - ./apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ./apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
+    environment:
+      - APISIX_STAND_ALONE=true
+      - KEYCLOAK_GATEWAY_SECRET=${KEYCLOAK_GATEWAY_SECRET}
     networks:
       - edge-network
       - auth-network
@@ -71,10 +70,12 @@ services:
       KC_HTTP_RELATIVE_PATH: /auth
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://keycloak_db:5432/${KEYCLOAK_POSTGRES_DB}
       KC_DB_USERNAME: ${KEYCLOAK_POSTGRES_USER}
       KC_DB_PASSWORD: ${KEYCLOAK_POSTGRES_PASSWORD}
+      KEYCLOAK_GATEWAY_SECRET: ${KEYCLOAK_GATEWAY_SECRET}
     depends_on:
       keycloak_db:
         condition: service_healthy

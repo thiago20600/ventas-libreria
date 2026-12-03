@@ -19,6 +19,16 @@
       "protocol": "openid-connect",
       "redirectUris": ["*"],
       "webOrigins": ["*"]
+    },
+    {
+      "clientId": "agendas-gateway",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${KEYCLOAK_GATEWAY_SECRET}",
+      "directAccessGrantsEnabled": false,
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
     }
   ],
   "users": [

@@ -1,0 +1,20 @@
+routes:
+  - uri: /api/agendas/*
+    name: agendas-route
+    plugins:
+      openid-connect:
+        client_id: "agendas-gateway"
+        client_secret: "$ENV://KEYCLOAK_GATEWAY_SECRET"
+        discovery: "http://keycloak:8080/auth/realms/agendas/.well-known/openid-configuration"
+        bearer_only: true
+        use_jwks: true
+        ssl_verify: false
+        claim_validator:
+          issuer:
+            valid_issuers:
+              - "https://localhost/auth/realms/agendas"
+    upstream:
+      type: roundrobin
+      nodes:
+        "ms-agendas:8000": 1
+#END
